@@ -30,3 +30,6 @@ Pillow>=10.0.0
 # boto3: AWS Python SDK（S3 API操作用）
 django-storages==1.14.6
 boto3==1.43.79
+
+# N+1問題の件出量：データベースへの問い合わせ回数を可視化するツール
+django-debug-toolbar >=8.0.0
