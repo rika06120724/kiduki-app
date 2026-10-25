@@ -5,6 +5,8 @@ from pets.models import Pet
 from .models import Record
 from .forms import RecordFormStep1, RecordFormStep2, RecordFormStep3
 from django.contrib import messages
+import calendar
+from datetime import datetime
 
 # ステップとフォームクラスの対応
 STEP_FORMS = {
@@ -29,6 +31,7 @@ def create_record(request, pet_id):
         step = 1
 
     form_class = STEP_FORMS[step]
+    target_date = timezone.localdate()  # デフォルトは今日の日付
 
     if request.method == "POST":
         form = form_class(request.POST)
@@ -62,14 +65,53 @@ def create_record(request, pet_id):
                 messages.success(request, "記録を保存しました。")
                 return redirect("pets:my_page")
     else:
-        form = form_class()
+        date_param = request.GET.get('date')
+        
+        
+        if date_param and step == 1:
+            target_date = datetime.strptime(date_param, "%Y-%m-%d").date()
+            form = form_class(initial={'target_date': target_date})
+            
+        else:
+            form = form_class()
+            record_data = request.session.get("record_data", {})
+            saved_data = record_data.get('target_date')
+            if saved_data:
+                target_date = datetime.strptime(saved_data, "%Y-%m-%d").date()
+
 
     context = {
         "form": form,
         "pet": pet,
         "step": step,
         "total_steps": 3,
-        "today": timezone.localdate(),
+        "today": target_date,
     }
 
     return render(request, "records/record_form.html", context)
+
+@login_required(login_url="users:login")
+def show_calendar(request, pet_id, year, month):
+    """カレンダー機能"""
+    pet = get_object_or_404(Pet, id=pet_id)
+
+    # 権限チェック
+    if pet.owner != request.user:
+        return redirect("pets:my_page")
+
+    # カレンダーの作成   
+    records = Record.objects.filter(pet=pet, target_date__year=year, target_date__month=month)
+    list_days_record = [record.target_date.day for record in records]
+
+    calendar.setfirstweekday(calendar.SUNDAY)
+    cal = calendar.monthcalendar(year, month)
+
+    context = {
+        "cal": cal,
+        "list_days_record": list_days_record,
+        "pet":pet,
+        "year":year,
+        "month":month,
+    }
+
+    return render(request,"records/calendar.html", context)

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block header %}
+    <header class="bg-[#ade0ee80] flex items-center h-12">
+        <img src="{% static 'images/logo.png' %}" alt="ロゴ" class="h-12 ml-2">
+        <div class="flex-1"></div>
+        <div class="bg-[#65BBE950] h-12 w-12 flex items-center justify-center">
+            <img src="{% static 'images/setting_button.png' %}" alt="設定" class="h-10 w-10 ">
+        </div>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <div class="flex bg-amber-50 min-h-screen flex-col">
+        <div class="flex max-w-sm mx-auto flex-col items-center gap-6 mt-8">
+            <h1 class="text-2xl font-bold">{{ year }}年{{ month }}月</h1>
+            <table>
+                <tr>
+                    <th>日</th>
+                    <th>月</th>
+                    <th>火</th>
+                    <th>水</th>
+                    <th>木</th>
+                    <th>金</th>
+                    <th>土</th>
+                </tr>
+                {% for week in cal %}
+                    <tr>
+                        {% for day in week %}
+                            <td>
+                                {% if day != 0 %}
+                                    <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}">
+                                        {{ day }}
+                                    </a>
+                                    {% if day in list_days_record %}
+                                        <img src="{% static 'images/paws.png'%}" alt="肉球" class="w-6 h-6">
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <footer class="bg-[#ADE0EE80] text-black py-4 mt-auto">
+            <div class="max-w-sm mx-auto flex justify-between px-4">
+                <a href="#">利用規約</a>
+                <a href="#">プライバシーポリシー</a>
+            </div>
+        </footer>
+    </div>
+
+{% endblock %}
+    
