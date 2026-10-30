@@ -113,12 +113,30 @@ def show_calendar(request, pet_id, year, month):
     calendar.setfirstweekday(calendar.SUNDAY)
     cal = calendar.monthcalendar(year, month)
 
+    if month == 1:
+        prev_year = year - 1
+        prev_month = 12
+    else:
+        prev_year = year
+        prev_month = month - 1
+
+    if month == 12:
+        next_year = year + 1
+        next_month = 1
+    else:
+        next_year = year
+        next_month = month + 1
+
     context = {
         "cal": cal,
         "list_days_record": list_days_record,
         "pet":pet,
         "year":year,
         "month":month,
+        "prev_year": prev_year,
+        "prev_month": prev_month,
+        "next_year": next_year,
+        "next_month": next_month,
     }
 
     return render(request,"records/calendar.html", context)
