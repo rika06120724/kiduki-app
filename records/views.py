@@ -70,6 +70,13 @@ def create_record(request, pet_id):
         
         if date_param and step == 1:
             target_date = datetime.strptime(date_param, "%Y-%m-%d").date()
+
+            today = timezone.localdate()
+
+            if target_date > today:
+                messages.error(request, "未来の日付は選択できません")
+                return redirect("records:calendar", pet_id=pet_id, year=today.year, month=today.month)
+
             form = form_class(initial={'target_date': target_date})
             
         else:
