@@ -127,6 +127,16 @@ def show_calendar(request, pet_id, year, month):
         next_year = year
         next_month = month + 1
 
+    today = timezone.localdate()
+    if (year, month) > (today.year, today.month):
+        future_days = list(range(1, calendar.monthrange(year, month)[1] + 1))
+    elif(year, month) == (today.year, today.month):
+        future_days = list(range(today.day + 1, calendar.monthrange(year, month)[1] + 1))
+    else:
+        future_days = []               
+
+
+
     context = {
         "cal": cal,
         "list_days_record": list_days_record,
@@ -137,6 +147,7 @@ def show_calendar(request, pet_id, year, month):
         "prev_month": prev_month,
         "next_year": next_year,
         "next_month": next_month,
+        "future_days": future_days,
     }
 
     return render(request,"records/calendar.html", context)

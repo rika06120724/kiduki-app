@@ -43,9 +43,13 @@
                             {% for day in week %}
                                 <td class="h-20 text-left align-top border border-gray-400 p-1">
                                     {% if day != 0 %}
-                                        <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}" class="text-xs">
-                                            {{ day }}
-                                        </a>
+                                        {% if day in future_days %}
+                                            <span class="text-gray-400 text-xs">{{ day }}</span>
+                                        {% else %} 
+                                            <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}" class="text-xs">
+                                                {{ day }}
+                                            </a>
+                                        {% endif %}
                                         {% if day in list_days_record %}
                                             <img src="{% static 'images/paws.png'%}" alt="肉球" class="w-6 h-6 block mx-auto">
                                         {% endif %}
