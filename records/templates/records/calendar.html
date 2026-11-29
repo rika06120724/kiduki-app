@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block header %}
+    <header class="bg-[#ade0ee80] flex items-center h-12">
+        <img src="{% static 'images/logo.png' %}" alt="ロゴ" class="h-12 ml-2">
+        <div class="flex-1"></div>
+        <div class="bg-[#65BBE950] h-12 w-12 flex items-center justify-center">
+            <img src="{% static 'images/setting_button.png' %}" alt="設定" class="h-10 w-10 ">
+        </div>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <div class="flex bg-amber-50 min-h-screen flex-col">
+        <div class="flex w-full max-w-sm mx-auto flex-col items-center gap-6 mt-8">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="text-red-600">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+            <div class="bg-[#B455A050] rounded w-full p-3 pb-24">
+
+                <div class="flex items-center justify-between p-3">
+                    <a href="{%url 'records:calendar' pet.id prev_year prev_month %}">◀</a>
+                    <h1 class="text-2xl font-bold">{{ year }}年{{ month }}月</h1>
+                    <a href="{%url 'records:calendar' pet.id next_year next_month %}">▶</a>
+                </div>
+
+                <table class="w-full border-collapse bg-white table-fixed">
+                    <tr>
+                        <th class="h-16 text-center border border-gray-400">日</th>
+                        <th class="h-16 text-center border border-gray-400">月</th>
+                        <th class="h-16 text-center border border-gray-400">火</th>
+                        <th class="h-16 text-center border border-gray-400">水</th>
+                        <th class="h-16 text-center border border-gray-400">木</th>
+                        <th class="h-16 text-center border border-gray-400">金</th>
+                        <th class="h-16 text-center border border-gray-400">土</th>
+                    </tr>
+                    {% for week in cal %}
+                        <tr>
+                            {% for day in week %}
+                                <td class="h-20 text-left align-top border border-gray-400 p-1">
+                                    {% if day != 0 %}
+                                        {% if day in future_days %}
+                                            <span class="text-gray-400 text-xs">{{ day }}</span>
+                                        {% else %} 
+                                            <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}" class="text-xs">
+                                                {{ day }}
+                                            </a>
+                                        {% endif %}
+                                        {% if day in list_days_record %}
+                                            <img src="{% static 'images/paws.png'%}" alt="肉球" class="w-6 h-6 block mx-auto">
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <a href="{% url 'pets:my_page' %}" class="bg-[#FDD3D0] px-6 py-2 rounded-sm text-4xl font-bold text-black w-64 h-20 flex items-center justify-center">戻る</a>
+
+        </div>
+
+        
+
+        <footer class="bg-[#ADE0EE80] text-black py-4 mt-auto">
+            <div class="max-w-sm mx-auto flex justify-between px-4">
+                <a href="#">利用規約</a>
+                <a href="#">プライバシーポリシー</a>
+            </div>
+        </footer>
+    </div>
+
+{% endblock %}
+    

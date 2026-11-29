@@ -29,4 +29,7 @@ urlpatterns = [
 
 # ローカル開発時にメディアファイル（ペットアイコン）を提供する
 if settings.DEBUG:
+    import debug_toolbar
+
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += [path('__debug__/', include(debug_toolbar.urls))]
