@@ -7,3 +7,4 @@ staticfiles/
 # pytest-cov coverage reports
 htmlcov/
 .coverage
+media/
