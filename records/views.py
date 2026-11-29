@@ -80,7 +80,11 @@ def create_record(request, pet_id):
             form = form_class(initial={'target_date': target_date})
             
         else:
-            form = form_class()
+            if step == 1:
+                form = form_class(initial={'target_date': target_date})
+            else:
+                form = form_class()
+
             record_data = request.session.get("record_data", {})
             saved_data = record_data.get('target_date')
             if saved_data:
