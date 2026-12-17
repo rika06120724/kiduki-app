@@ -27,3 +27,24 @@ class Record(models.Model):
     
     def __str__(self):
         return f"{self.pet.name} - {self.target_date}"
+
+class DetectionResult(models.Model):
+    """記録に対する検知結果"""
+
+    record = models.OneToOneField(Record, on_delete=models.CASCADE,related_name='detection_result')
+
+    # Zスコア
+    is_changed = models.BooleanField()
+    z_pacing = models.FloatField()
+    z_reaction_to_sight = models.FloatField()
+    z_reaction_to_call = models.FloatField()
+    z_night_behavior = models.FloatField()
+    z_activity_level = models.FloatField()
+    z_toilet = models.FloatField()
+    z_appetite = models.FloatField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.record}の検知結果"
