@@ -8,7 +8,9 @@ from .services import run_detection_safely
 from django.contrib import messages
 import calendar
 from datetime import datetime
-
+from datetime import date, datetime
+from django.http import Http404
+from .presenters import build_radar_data
 
 
 # ステップとフォームクラスの対応
@@ -161,3 +163,41 @@ def show_calendar(request, pet_id, year, month):
     }
 
     return render(request,"records/calendar.html", context)
+
+@login_required(login_url="users:login")
+def show_result(request, pet_id, year, month, day):
+    """検知結果の画面"""
+    pet = get_object_or_404(Pet, id=pet_id)
+
+    # 権限チェック
+    if pet.owner != request.user:
+        return redirect("pets:my_page")
+
+    try:
+        target_date = date(year, month, day)
+    except ValueError:
+        raise Http404("日付が正しくありません")
+
+    record = (
+        Record.objects.filter(pet=pet, target_date=target_date)
+        .select_related("detection_result")
+        .first()
+    )
+    detection_result = getattr(record, "detection_result", None)
+
+    # 記録または検知結果がない日は、カレンダーに戻す
+    if detection_result is None:
+        messages.error(request, "この日の検知結果はありません")
+        return redirect("records:calendar", pet_id=pet_id, year=year, month=month)
+
+    radar_labels, radar_values = build_radar_data(detection_result)
+
+    context = {
+        "pet": pet,
+        "target_date": target_date,
+        "detection_result": detection_result,
+        "radar_labels": radar_labels,
+        "radar_values": radar_values,
+    }
+    return render(request, "records/result.html", context)
+

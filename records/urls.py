@@ -6,4 +6,5 @@ app_name = 'records'
 urlpatterns = [
     path('create/<int:pet_id>/', views.create_record, name='create'),
     path('calendar/<int:pet_id>/<int:year>/<int:month>/', views.show_calendar, name='calendar'),
+    path('result/<int:pet_id>/<int:year>/<int:month>/<int:day>/', views.show_result, name='result'),
 ]

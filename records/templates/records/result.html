@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block header %}
+    <header class="bg-[#ade0ee80] flex items-center h-12">
+        <img src="{% static 'images/logo.png' %}" alt="ロゴ" class="h-12 ml-2">
+        <div class="flex-1"></div>
+        <div class="bg-[#65BBE950] h-12 w-12 flex items-center justify-center">
+            <img src="{% static 'images/setting_button.png' %}" alt="設定" class="h-10 w-10 ">
+        </div>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <div class="flex bg-amber-50 min-h-screen flex-col">
+        <div class="flex w-full max-w-sm mx-auto flex-col items-center gap-6 mt-8">
+
+            <div class="bg-white rounded w-full p-4 flex flex-col gap-4">
+                <h1 class="text-2xl font-bold text-center">変化検知結果</h1>
+                <p class="text-sm text-gray-600 text-center">
+                    {{ pet.name }}の様子（{{ target_date|date:"Y年n月j日" }}）
+                </p>
+
+                {% if detection_result.is_changed %}
+                    <div class="bg-red-300 rounded p-3">
+                        <p class="font-bold text-lg">いつもと違う変化があります</p>
+                        <p class="text-sm mt-1">
+                            普段の記録と比べて、いつもと違う組み合わせの様子が見られました。
+                            診断ではありませんが、受診や経過観察を検討するきっかけにしてください。
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="bg-green-300 rounded p-3">
+                        <p class="font-bold text-lg">正常です</p>
+                        <p class="text-sm mt-1">普段の記録と比べて、大きな変化は見られませんでした。</p>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h2 class="font-bold">今日の変化内訳</h2>
+                    <p class="text-xs text-gray-600">
+                        外側ほど、普段との差が大きい項目です（0は普段どおり）。
+                    </p>
+                    <div class="w-full mt-2">
+                        <canvas id="radar-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 items-center">
+                <a href="{% url 'records:calendar' pet.id target_date.year target_date.month %}"
+                   class="bg-[#FDD3D0] px-6 py-2 rounded-sm text-2xl font-bold text-black w-64 h-16 flex items-center justify-center">
+                    カレンダーへ
+                </a>
+                <a href="{% url 'pets:my_page' %}"
+                   class="bg-[#FDD3D0] px-6 py-2 rounded-sm text-2xl font-bold text-black w-64 h-16 flex items-center justify-center">
+                    マイページへ
+                </a>
+            </div>
+        </div>
+
+        <footer class="bg-[#ADE0EE80] text-black py-4 mt-auto">
+            <div class="max-w-sm mx-auto flex justify-between px-4">
+                <a href="#">利用規約</a>
+                <a href="#">プライバシーポリシー</a>
+            </div>
+        </footer>
+    </div>
+
+    {{ radar_labels|json_script:"radar-labels" }}
+    {{ radar_values|json_script:"radar-values" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = JSON.parse(document.getElementById("radar-labels").textContent);
+        const values = JSON.parse(document.getElementById("radar-values").textContent);
+        new Chart(document.getElementById("radar-chart"), {
+            type: "radar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "普段との差",
+                    data: values,
+                    backgroundColor: "rgba(180, 85, 160, 0.3)",
+                    borderColor: "rgb(180, 85, 160)",
+                }],
+            },
+            options: {
+                scales: { r: { min: 0, suggestedMax: 4, ticks: { stepSize: 1 } } },
+                plugins: { legend: { display: false } },
+            },
+        });
+    </script>
+{% endblock %}
