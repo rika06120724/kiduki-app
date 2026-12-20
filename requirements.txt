@@ -33,3 +33,11 @@ boto3==1.43.79
 
 # N+1問題の件出量：データベースへの問い合わせ回数を可視化するツール
 django-debug-toolbar >=8.0.0
+
+# scikit-learn: 機械学習モデルの構築と評価のためのライブラリ
+# joblib, numpy, scipy, threadpoolctl は scikit-learn の依存ライブラリ
+joblib==1.6.0
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
