@@ -4,9 +4,12 @@ from django.utils import timezone
 from pets.models import Pet
 from .models import Record
 from .forms import RecordFormStep1, RecordFormStep2, RecordFormStep3
+from .services import run_detection_safely
 from django.contrib import messages
 import calendar
 from datetime import datetime
+
+
 
 # ステップとフォームクラスの対応
 STEP_FORMS = {
@@ -48,21 +51,24 @@ def create_record(request, pet_id):
                 # 次のステップへ
                 request.session["record_step"] = step + 1
                 return redirect("records:create", pet_id=pet_id)
+            
             else:
                 # 最終ステップ：全データをまとめて保存
-              
-               
-                Record.objects.update_or_create(
+                target_date = datetime.strptime(record_data.pop('target_date'), "%Y-%m-%d").date()
+                record, _ = Record.objects.update_or_create(
                     pet=pet,
-                    target_date=record_data.pop('target_date'),
+                    target_date=target_date,
                     defaults=record_data,
                 )
+
+                # 検知処理（失敗しても記録の保存は成功させる）
+                run_detection_safely(record)
 
                 # セッションをクリア
                 request.session.pop("record_step", None)
                 request.session.pop("record_data", None)
 
-                messages.success(request, "記録を保存しました。")
+                messages.success(request, "記録を保存しました")
                 return redirect("pets:my_page")
     else:
         date_param = request.GET.get('date')
