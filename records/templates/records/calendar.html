@@ -45,13 +45,24 @@
                                     {% if day != 0 %}
                                         {% if day in future_days %}
                                             <span class="text-gray-400 text-xs">{{ day }}</span>
-                                        {% else %} 
-                                            <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}" class="text-xs">
+                                        {% elif day in list_days_result %}
+                                            <a href="{% url 'records:result' pet.id year month day %}" class="text-xs">
+                                                {{ day }}
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'records:create' pet.id %}={{year}}-{{month}}-{{day}}" class="text-xs">
                                                 {{ day }}
                                             </a>
                                         {% endif %}
                                         {% if day in list_days_record %}
-                                            <img src="{% static 'images/paws.png'%}" alt="肉球" class="w-6 h-6 block mx-auto">
+                                            {% if day in list_days_result %}
+                                                <a href="{%url 'records:result' pet.id year month day%}" class="flex items-center justify-center">
+                                                    <img src="{% static 'images/paws.png'%}" alt="肉球" class="w-5 h-5 block mx-auto">
+                                                    {% if day in list_days_changed %}
+                                                        <img src="{% static 'images/change_mark.png' %}" alt="変化あり" class="w-5 h-5">
+                                                    {% endif %}
+                                                </a>
+                                            {% endif %}
                                         {% endif %}
                                     {% endif %}
                                 </td>

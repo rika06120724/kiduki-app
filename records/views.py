@@ -125,10 +125,25 @@ def show_calendar(request, pet_id, year, month):
         return redirect("pets:my_page")
 
     # カレンダーの作成   
-    records = Record.objects.filter(pet=pet, target_date__year=year, target_date__month=month)
-    list_days_record = [record.target_date.day for record in records]
+    records = Record.objects.filter(
+        pet=pet, target_date__year=year, target_date__month=month
+        ).select_related("detection_result")
+
+    list_days_record = [] #記録がある日
+    list_days_result = [] #検知結果がある日
+    list_days_changed = [] #変化が検知された日
+
+    for record in records:
+        day = record.target_date.day
+        list_days_record.append(day)
+        detection_result = getattr(record, "detection_result", None)
+        if detection_result is not None:
+            list_days_result.append(day)
+            if detection_result.is_changed:
+                list_days_changed.append(day)
 
     calendar.setfirstweekday(calendar.SUNDAY)
+    
     cal = calendar.monthcalendar(year, month)
 
     if month == 1:
@@ -166,6 +181,9 @@ def show_calendar(request, pet_id, year, month):
         "next_year": next_year,
         "next_month": next_month,
         "future_days": future_days,
+        "list_days_record": list_days_record,
+        "list_days_result": list_days_result,
+        "list_days_changed": list_days_changed,
     }
 
     return render(request,"records/calendar.html", context)
