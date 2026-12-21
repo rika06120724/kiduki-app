@@ -71,7 +71,13 @@ def create_record(request, pet_id):
                 request.session.pop("record_data", None)
 
                 messages.success(request, "記録を保存しました")
-                return redirect("pets:my_page")
+                return redirect(
+                    "records:result",
+                    pet_id=pet_id,
+                    year=target_date.year,
+                    month=target_date.month,
+                    day=target_date.day,
+                )
     else:
         date_param = request.GET.get('date')
         
