@@ -50,7 +50,7 @@
                                                 {{ day }}
                                             </a>
                                         {% else %}
-                                            <a href="{% url 'records:create' pet.id %}={{year}}-{{month}}-{{day}}" class="text-xs">
+                                            <a href="{% url 'records:create' pet.id %}?date={{year}}-{{month}}-{{day}}" class="text-xs">
                                                 {{ day }}
                                             </a>
                                         {% endif %}
@@ -62,6 +62,8 @@
                                                         <img src="{% static 'images/change_mark.png' %}" alt="変化あり" class="w-5 h-5">
                                                     {% endif %}
                                                 </a>
+                                            {% else %}
+                                                <img src="{%static 'images/paws.png'%}" alt="肉球" class="w-5 h-5 block mx-auto">
                                             {% endif %}
                                         {% endif %}
                                     {% endif %}
