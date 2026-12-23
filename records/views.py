@@ -10,7 +10,7 @@ import calendar
 from datetime import datetime
 from datetime import date, datetime
 from django.http import Http404
-from .presenters import build_radar_data
+from .presenters import build_breakdown, build_radar_data
 
 
 # ステップとフォームクラスの対応
@@ -215,6 +215,7 @@ def show_result(request, pet_id, year, month, day):
         return redirect("records:calendar", pet_id=pet_id, year=year, month=month)
 
     radar_labels, radar_values = build_radar_data(detection_result)
+    breakdown = build_breakdown(detection_result)
 
     context = {
         "pet": pet,
@@ -222,6 +223,7 @@ def show_result(request, pet_id, year, month, day):
         "detection_result": detection_result,
         "radar_labels": radar_labels,
         "radar_values": radar_values,
+        "breakdown": breakdown,
     }
     return render(request, "records/result.html", context)
 
