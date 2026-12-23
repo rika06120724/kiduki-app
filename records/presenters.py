@@ -20,3 +20,31 @@ def build_radar_data(detection_result):
         round(max(getattr(detection_result, f"z_{field}"), 0), 2) for field in FIELDS
     ]
     return labels, values
+
+# 項目ごとの注記（ここにない項目は、注記なし）
+EARLY_NOTE = "認知機能低下の早期に現れやすい項目です"
+LATE_NOTE = "進行した段階で現れやすい項目です"
+FIELD_NOTES = {
+    "pacing": LATE_NOTE,
+    "reaction_to_sight": EARLY_NOTE,
+    "reaction_to_call": EARLY_NOTE,
+    "activity_level": EARLY_NOTE,
+    "toilet": LATE_NOTE,
+}
+
+
+def build_breakdown(detection_result):
+    """Zが0より大きい項目を、大きい順に並べて返す。"""
+    items = []
+    for field in FIELDS:
+        z = getattr(detection_result, f"z_{field}")
+        if z is not None and z > 0:
+            items.append(
+                {
+                    "label": FIELD_LABELS[field],
+                    "z": z,
+                    "note": FIELD_NOTES.get(field, ""),
+                }
+            )
+    items.sort(key=lambda item: item["z"], reverse=True)
+    return items

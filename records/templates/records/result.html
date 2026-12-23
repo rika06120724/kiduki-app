@@ -33,6 +33,9 @@
                             普段の記録と比べて、いつもと違う組み合わせの様子が見られました。
                             診断ではありませんが、受診や経過観察を検討するきっかけにしてください。
                         </p>
+                        <p class="text-sm mt-1">
+                            気になる場合は、かかりつけの獣医師にご相談ください。
+                        </p>
                     </div>
                 {% else %}
                     <div class="bg-green-300 rounded p-3">
@@ -49,6 +52,25 @@
                     <div class="w-full mt-2">
                         <canvas id="radar-chart"></canvas>
                     </div>
+                    {% if detection_result.is_changed and breakdown %}
+                        <div>
+                            <h2 class="font-bold">変化が大きかった項目</h2>
+                            <p class="text-xs text-gray-600">数値が大きいほど、普段との差が大きい項目です。</p>
+                            <ul class="mt-2 flex flex-col gap-2">
+                                {% for item in breakdown %}
+                                    <li class="border border-gray-200 rounded p-2">
+                                        <div class="flex justify-between items-center">
+                                            <span class="font-bold">{{ item.label }}</span>
+                                            <span class="text-sm">普段との差 {{ item.z|floatformat:1 }}</span>
+                                        </div>
+                                        {% if item.note %}
+                                            <p class="text-xs text-gray-600 mt-1">{{ item.note }}</p>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
