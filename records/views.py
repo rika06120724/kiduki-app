@@ -227,3 +227,25 @@ def show_result(request, pet_id, year, month, day):
     }
     return render(request, "records/result.html", context)
 
+def show_latest_result(request, pet_id):
+    """最新の検知結果の画面へ移動する"""
+    pet = get_object_or_404(Pet, id=pet_id)
+
+    # 権限チェック
+    if pet.owner != request.user:
+        return redirect("pets:my_page")
+
+    latest = (
+        Record.objects.filter(pet=pet, detection_result__isnull=False)
+        .order_by("-target_date")
+        .first()
+    )
+    if latest is None:
+        messages.error(request, "検知結果がまだありません。先に記録をつけてください")
+        return redirect("pets:my_page")
+
+    d = latest.target_date
+    return redirect(
+        "records:result", pet_id=pet_id, year=d.year, month=d.month, day=d.day
+    )
+
