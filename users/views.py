@@ -3,6 +3,7 @@ from django.contrib.auth import logout, login
 from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy 
 from .forms import UserCreateForm, CustomAuthenticationForm
+from pets.models import Pet
 
 # Create your views here.
 def register(request):
@@ -22,6 +23,13 @@ class CustomLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
+        # ログイン前に開こうとしたページがあれば、そのページに移動する
+        url = self.get_redirect_url()
+        if url:
+            return url
+        # ペットを登録済みであればマイページ、未登録なら登録画面へ移動する
+        if Pet.objects.filter(owner=self.request.user).exists():
+            return reverse_lazy('pets:my_page')
         return reverse_lazy('pages:index')
 
 def logout_view(request):
