@@ -14,10 +14,10 @@
 {% block content %}
   {% if messages %}
     {% for message in messages %}
-      <div id = "save-modal" class="fixed inset-0 bg-opacity-40 flex items-center justify-center z-50">
+      <div class="save-modal fixed inset-0 bg-opacity-40 flex items-center justify-center z-50">
         <div class="bg-white rounded-lg p-8 max-w-xs w-full mx-4 text-center shadow-lg">
           <p class="text-xl font-bold mb-6">{{message}}</p>
-          <button onclick="document.getElementById('save-modal').style.display='none'" 
+            <button onclick="this.closest('.save-modal').style.display='none'"
             class="bg-[#FDD3D0] px-6 py-2 rounded-sm text-black font-bold">
             閉じる
           </button>
@@ -53,7 +53,7 @@
               
               <div class="mt-6 space-y-6">
                 <a href="{% url 'records:create' pet.id %}" class="bg-[#FDD3D0] block px-6 py-2 rounded-sm text-2xl font-bold text-black text-center w-64 h-16 flex items-center justify-center">記録</a>
-                <a href="#" class="bg-[#FDD3D0] block px-6 py-2 rounded-sm text-2xl font-bold text-black text-center w-64 h-16 flex items-center justify-center">検知結果</a>
+                <a href="{% url 'records:latest_result' pet.id %}" class="bg-[#FDD3D0] block px-6 py-2 rounded-sm text-2xl font-bold text-black text-center w-64 h-16 flex items-center justify-center">検知結果</a>
                 <a href="#" class="bg-[#FDD3D0] block px-6 py-2 rounded-sm text-2xl font-bold text-black text-center w-64 h-16 flex items-center justify-center">編集</a>
               </div>
             </div>
