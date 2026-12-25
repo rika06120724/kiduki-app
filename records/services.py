@@ -4,6 +4,7 @@ from records.detection import judge
 from records.features import record_to_features
 from records.models import DetectionResult, Record
 from records.training_data import build_training_data
+from records.wizard import parse_date
 from records.zscore import calc_z_short
 
 logger = logging.getLogger(__name__)
@@ -40,3 +41,17 @@ def run_detection_safely(record):
     except Exception:
         logger.exception("検知処理に失敗しました: record_id=%s", record.pk)
         return None
+
+
+def save_record(pet, record_data):
+    """記録を保存し（同じ日は上書き）、検知まで行う。保存した Record を返す"""
+    data = dict(record_data)
+    target_date = parse_date(data.pop("target_date"))
+    record, _ = Record.objects.update_or_create(
+        pet=pet,
+        target_date=target_date,
+        defaults=data,
+    )
+    # 検知に失敗しても、記録の保存は成功させる
+    run_detection_safely(record)
+    return record
