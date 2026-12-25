@@ -6,11 +6,15 @@ from .models import Record
 from .forms import RecordFormStep1, RecordFormStep2, RecordFormStep3
 from .services import run_detection_safely
 from django.contrib import messages
-import calendar
-from datetime import datetime
 from datetime import date, datetime
 from django.http import Http404
 from .presenters import build_breakdown, build_radar_data
+from .calendar_service import (
+    build_month_weeks,
+    get_adjacent_months,
+    get_future_days,
+    get_month_days,
+)
 
 
 # ステップとフォームクラスの対応
@@ -124,69 +128,25 @@ def show_calendar(request, pet_id, year, month):
     if pet.owner != request.user:
         return redirect("pets:my_page")
 
-    # カレンダーの作成   
-    records = Record.objects.filter(
-        pet=pet, target_date__year=year, target_date__month=month
-        ).select_related("detection_result")
-
-    list_days_record = [] #記録がある日
-    list_days_result = [] #検知結果がある日
-    list_days_changed = [] #変化が検知された日
-
-    for record in records:
-        day = record.target_date.day
-        list_days_record.append(day)
-        detection_result = getattr(record, "detection_result", None)
-        if detection_result is not None:
-            list_days_result.append(day)
-            if detection_result.is_changed:
-                list_days_changed.append(day)
-
-    calendar.setfirstweekday(calendar.SUNDAY)
-    
-    cal = calendar.monthcalendar(year, month)
-
-    if month == 1:
-        prev_year = year - 1
-        prev_month = 12
-    else:
-        prev_year = year
-        prev_month = month - 1
-
-    if month == 12:
-        next_year = year + 1
-        next_month = 1
-    else:
-        next_year = year
-        next_month = month + 1
-
-    today = timezone.localdate()
-    if (year, month) > (today.year, today.month):
-        future_days = list(range(1, calendar.monthrange(year, month)[1] + 1))
-    elif(year, month) == (today.year, today.month):
-        future_days = list(range(today.day + 1, calendar.monthrange(year, month)[1] + 1))
-    else:
-        future_days = []               
-
-
+    days_record, days_result, days_changed = get_month_days(pet, year, month)
+    (prev_year, prev_month), (next_year, next_month) = get_adjacent_months(year, month)
 
     context = {
-        "cal": cal,
-        "list_days_record": list_days_record,
-        "pet":pet,
-        "year":year,
-        "month":month,
+        "cal": build_month_weeks(year, month),
+        "pet": pet,
+        "year": year,
+        "month": month,
         "prev_year": prev_year,
         "prev_month": prev_month,
         "next_year": next_year,
         "next_month": next_month,
-        "future_days": future_days,
-        "list_days_record": list_days_record,
-        "list_days_result": list_days_result,
-        "list_days_changed": list_days_changed,
+        "future_days": get_future_days(year, month, timezone.localdate()),
+        "list_days_record": days_record,
+        "list_days_result": days_result,
+        "list_days_changed": days_changed,
     }
 
-    return render(request,"records/calendar.html", context)
+    return render(request, "records/calendar.html", context)
 
 @login_required(login_url="users:login")
 def show_result(request, pet_id, year, month, day):
