@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}使用方法 | kiduki{% endblock %}
+
+{% block content %}
+<div class="flex bg-amber-50 min-h-screen flex-col">
+    <div class="max-w-sm mx-auto px-4 py-6 text-black">
+        <h1 class="text-3xl font-bold text-center mb-4">kidukiの使い方</h1>
+
+        <p class="text-sm mb-6">kidukiは、シニア犬の毎日の様子を記録し、「いつもと違う変化」に早く気づくためのアプリです。</p>
+
+        <h2 class="text-red-400 text-sm font-bold mb-2">簡単3ステップ</h2>
+
+        <div class="bg-white rounded-sm p-3 mb-3">
+            <p class="text-red-400 text-sm font-bold">① ペットを登録</p>
+            <p class="text-xs mt-1">名前・年齢・性別・大きさを登録します。あとからマイページの「編集」で修正できます。</p>
+        </div>
+
+        <div class="bg-white rounded-sm p-3 mb-3">
+            <p class="text-red-400 text-sm font-bold">② 毎日記録する</p>
+            <p class="text-xs mt-1">今日の様子を7つの質問に、5段階で答えるだけ（1〜2分）です。</p>
+        </div>
+
+        <div class="bg-white rounded-sm p-3 mb-6">
+            <p class="text-red-400 text-sm font-bold">③ 結果を確認</p>
+            <p class="text-xs mt-1">記録するたびに、いつもと違う変化がないかを自動でチェックします。</p>
+        </div>
+
+        <h2 class="text-red-400 text-sm font-bold mb-2">画面の見方</h2>
+
+        <div class="bg-white rounded-sm p-3 mb-3">
+            <img src="{% static 'images/howto_record.png' %}" alt="記録画面" class="w-full rounded-sm border mb-2">
+            <p class="text-xs"><span class="font-bold">記録：</span>直感で選んでOK。正解はありません。</p>
+        </div>
+
+        <div class="bg-white rounded-sm p-3 mb-3">
+            <img src="{% static 'images/howto_result.png' %}" alt="変化検知結果の画面" class="w-full rounded-sm border mb-2">
+            <p class="text-xs"><span class="font-bold">変化検知結果：</span>他の子との比較ではなく、その子自身のいつもと比べた結果を表示します。レーダーチャートで詳細が分かります。</p>
+        </div>
+
+        <div class="bg-white rounded-sm p-3 mb-6">
+            <img src="{% static 'images/howto_calendar.png' %}" alt="カレンダーの画面" class="w-full rounded-sm border mb-2">
+            <p class="text-xs"><span class="font-bold">カレンダー：</span>肉球は記録した日。「！」は変化があった日。過去の日をタップして、振り返りや後追い記録ができます。</p>
+        </div>
+
+        <div class="bg-red-200 text-red-500 rounded-sm p-3 text-sm font-bold mb-6">
+            本アプリは変化への「気づき」を支援するもので、病気の診断を行うものではありません。気になる変化が続く場合は獣医師にご相談ください。
+        </div>
+
+        <div class="text-center mb-6">
+            <a href="{% url 'pages:index' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
+        </div>
+    </div>
+    {% include 'pages/_footer.html' %}
+</div>
+{% endblock %}

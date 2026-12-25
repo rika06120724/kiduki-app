@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}利用規約 | kiduki{% endblock %}
+
+{% block content %}
+<div class="flex bg-amber-50 min-h-screen flex-col">
+    <div class="max-w-sm mx-auto px-4 py-6 text-black">
+        <h1 class="text-3xl font-bold mb-2">利用規約</h1>
+        <p class="text-xs text-gray-500 mb-6">最終更新日：2026年12月25日</p>
+
+        <h2 class="text-sm font-bold mt-4">第1条（適用）</h2>
+        <p class="text-sm">本規約は、本サービス「kiduki」の利用に関する条件を定めるものです。</p>
+
+        <h2 class="text-sm font-bold mt-4">第2条（サービス内容）</h2>
+        <p class="text-sm">日々の記録をもとに、シニア犬の認知機能低下の兆候となる変化を検知し、飼い主へ知らせるサービスです。</p>
+
+        <h2 class="text-sm font-bold mt-4">第3条（免責事項）</h2>
+        <p class="text-sm">本サービスは獣医療行為・診断を行うものではなく、受診や経過観察を検討するきっかけの提供に留まります。</p>
+
+        <h2 class="text-sm font-bold mt-4">第4条（禁止事項）</h2>
+        <p class="text-sm">不正アクセス、なりすまし登録等を禁止します。</p>
+
+        <h2 class="text-sm font-bold mt-4">第5条（本サービスの位置づけ）</h2>
+        <p class="text-sm">本サービスは予告なく変更・終了する場合があります。</p>
+
+        <div class="text-center mt-8 mb-6">
+            <a href="{% url 'pages:index' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
+        </div>
+    </div>
+    {% include 'pages/_footer.html' %}
+</div>
+{% endblock %}
