@@ -24,7 +24,6 @@ ANSWERS = {field: 3 for field in FIELDS}
 
 
 def make_pet(owner, name="テスト犬"):
-    # 注意: pets/test_edit.py で Pet を作っている行と同じ値に直してください
     return Pet.objects.create(owner=owner, name=name, age=10, sex=1, size=1)
 
 
@@ -77,7 +76,7 @@ class CreateRecordViewTests(ViewTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["step"], 1)
 
-    @patch("records.views.run_detection_safely")
+    @patch("records.services.run_detection_safely")
     def test_3ステップを送信すると保存されて結果画面へ移動する(self, mock_detection):
         target_date = self.today
         self.assertRedirectsTo(self.post_step(target_date), self.url())
@@ -94,7 +93,7 @@ class CreateRecordViewTests(ViewTestBase):
             ),
         )
 
-    @patch("records.views.run_detection_safely")
+    @patch("records.services.run_detection_safely")
     def test_保存後にセッションが消える(self, mock_detection):
         for _ in range(3):
             self.post_step()
@@ -102,7 +101,7 @@ class CreateRecordViewTests(ViewTestBase):
         self.assertNotIn("record_step", session)
         self.assertNotIn("record_data", session)
 
-    @patch("records.views.run_detection_safely")
+    @patch("records.services.run_detection_safely")
     def test_同じ日をもう一度保存すると上書きされる(self, mock_detection):
         for _ in range(3):
             self.post_step()
@@ -113,6 +112,13 @@ class CreateRecordViewTests(ViewTestBase):
     def test_未来の日付を指定するとカレンダーへ戻る(self):
         tomorrow = self.today + timedelta(days=1)
         response = self.client.get(self.url(), {"date": str(tomorrow)})
+        self.assertRedirectsTo(
+            response,
+            reverse("records:calendar", args=[self.pet.id, self.today.year, self.today.month]),
+        )
+
+    def test_日付の形式が不正ならカレンダーへ戻る(self):
+        response = self.client.get(self.url(), {"date": "abc"})
         self.assertRedirectsTo(
             response,
             reverse("records:calendar", args=[self.pet.id, self.today.year, self.today.month]),

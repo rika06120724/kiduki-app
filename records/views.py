@@ -1,20 +1,24 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.utils import timezone
-from pets.models import Pet
-from .models import Record
-from .forms import RecordFormStep1, RecordFormStep2, RecordFormStep3
-from .services import run_detection_safely
+from datetime import date
+
 from django.contrib import messages
-from datetime import date, datetime
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
-from .presenters import build_breakdown, build_radar_data
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from pets.models import Pet
+
 from .calendar_service import (
     build_month_weeks,
     get_adjacent_months,
     get_future_days,
     get_month_days,
 )
+from .forms import RecordFormStep1, RecordFormStep2, RecordFormStep3
+from .models import Record
+from .presenters import build_breakdown, build_radar_data
+from .services import save_record
+from .wizard import TOTAL_STEPS, RecordWizard, parse_date
 
 
 # ステップとフォームクラスの対応
@@ -34,90 +38,75 @@ def create_record(request, pet_id):
     if pet.owner != request.user:
         return redirect("pets:my_page")
 
-    # ステップ管理（1〜3の範囲に制限）
-    step = request.session.get("record_step", 1)
-    if step not in STEP_FORMS:
-        step = 1
-
+    wizard = RecordWizard(request.session)
+    step = wizard.step
     form_class = STEP_FORMS[step]
-    target_date = timezone.localdate()  # デフォルトは今日の日付
+    today = timezone.localdate()
+    target_date = today
 
     if request.method == "POST":
         form = form_class(request.POST)
 
         if form.is_valid():
-            # これまでのステップのデータとマージしてセッションに保存
-            record_data = request.session.get("record_data", {})
-            record_data.update(form.cleaned_data)
-            if step == 1:
-                record_data['target_date']= record_data['target_date'].isoformat()
-            request.session["record_data"] = record_data
+            wizard.save_answers(form.cleaned_data)
 
-            if step < 3:
-                # 次のステップへ
-                request.session["record_step"] = step + 1
+            if not wizard.is_last_step:
+                wizard.go_next()
                 return redirect("records:create", pet_id=pet_id)
-            
-            else:
-                # 最終ステップ：全データをまとめて保存
-                target_date = datetime.strptime(record_data.pop('target_date'), "%Y-%m-%d").date()
-                record, _ = Record.objects.update_or_create(
-                    pet=pet,
-                    target_date=target_date,
-                    defaults=record_data,
-                )
 
-                # 検知処理（失敗しても記録の保存は成功させる）
-                run_detection_safely(record)
+            # 最終ステップ：全データをまとめて保存
+            record = save_record(pet, wizard.data)
+            wizard.clear()
 
-                # セッションをクリア
-                request.session.pop("record_step", None)
-                request.session.pop("record_data", None)
-
-                messages.success(request, "記録を保存しました")
-                return redirect(
-                    "records:result",
-                    pet_id=pet_id,
-                    year=target_date.year,
-                    month=target_date.month,
-                    day=target_date.day,
-                )
+            messages.success(request, "記録を保存しました")
+            d = record.target_date
+            return redirect(
+                "records:result",
+                pet_id=pet_id,
+                year=d.year,
+                month=d.month,
+                day=d.day,
+            )
     else:
-        date_param = request.GET.get('date')
-        
-        
-        if date_param and step == 1:
-            target_date = datetime.strptime(date_param, "%Y-%m-%d").date()
+        date_param = request.GET.get("date")
 
-            today = timezone.localdate()
+        if date_param and step == 1:
+            try:
+                target_date = parse_date(date_param)
+            except ValueError:
+                messages.error(request, "日付の形式が正しくありません")
+                return redirect(
+                    "records:calendar", pet_id=pet_id, year=today.year, month=today.month
+                )
 
             if target_date > today:
                 messages.error(request, "未来の日付は選択できません")
-                return redirect("records:calendar", pet_id=pet_id, year=today.year, month=today.month)
+                return redirect(
+                    "records:calendar", pet_id=pet_id, year=today.year, month=today.month
+                )
 
-            form = form_class(initial={'target_date': target_date})
-            
+            form = form_class(initial={"target_date": target_date})
+
         else:
+            saved_date = wizard.target_date
+            if saved_date:
+                target_date = saved_date
+
             if step == 1:
-                form = form_class(initial={'target_date': target_date})
+                form = form_class(initial={"target_date": target_date})
             else:
                 form = form_class()
-
-            record_data = request.session.get("record_data", {})
-            saved_data = record_data.get('target_date')
-            if saved_data:
-                target_date = datetime.strptime(saved_data, "%Y-%m-%d").date()
-
 
     context = {
         "form": form,
         "pet": pet,
         "step": step,
-        "total_steps": 3,
+        "total_steps": TOTAL_STEPS,
         "today": target_date,
     }
 
     return render(request, "records/record_form.html", context)
+
 
 @login_required(login_url="users:login")
 def show_calendar(request, pet_id, year, month):
@@ -147,6 +136,7 @@ def show_calendar(request, pet_id, year, month):
     }
 
     return render(request, "records/calendar.html", context)
+
 
 @login_required(login_url="users:login")
 def show_result(request, pet_id, year, month, day):
@@ -187,6 +177,8 @@ def show_result(request, pet_id, year, month, day):
     }
     return render(request, "records/result.html", context)
 
+
+@login_required(login_url="users:login")
 def show_latest_result(request, pet_id):
     """最新の検知結果の画面へ移動する"""
     pet = get_object_or_404(Pet, id=pet_id)
@@ -208,4 +200,3 @@ def show_latest_result(request, pet_id):
     return redirect(
         "records:result", pet_id=pet_id, year=d.year, month=d.month, day=d.day
     )
-
