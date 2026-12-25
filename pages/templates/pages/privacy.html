@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}プライバシーポリシー | kiduki{% endblock %}
+
+{% block content %}
+<div class="flex bg-amber-50 min-h-screen flex-col">
+    <div class="max-w-sm mx-auto px-4 py-6 text-black">
+        <h1 class="text-3xl font-bold mb-2">プライバシーポリシー</h1>
+        <p class="text-xs text-gray-500 mb-6">最終更新日：2026年12月25日</p>
+
+        <h2 class="text-sm font-bold mt-4">1. 取得する情報</h2>
+        <p class="text-sm">メールアドレス、パスワード、ペットのプロフィール（名前・年齢・性別・大きさ・アイコン画像）、日々の記録データを取得します。</p>
+
+        <h2 class="text-sm font-bold mt-4">2. 利用目的</h2>
+        <p class="text-sm">アカウント管理、変化検知アルゴリズムの学習・判定、サービス改善のために利用します。</p>
+
+        <h2 class="text-sm font-bold mt-4">3. 第三者提供</h2>
+        <p class="text-sm">取得した情報は、法令に基づく場合を除き、第三者に提供しません。なお、サーバーとデータの保管には、外部のクラウドサービス（Render）を利用しています。</p>
+
+        <h2 class="text-sm font-bold mt-4">4. 管理方法</h2>
+        <p class="text-sm">パスワードはハッシュ化した上で、データベースに保管します。</p>
+
+        <h2 class="text-sm font-bold mt-4">5. 情報の削除・お問い合わせ</h2>
+        <p class="text-sm">登録した情報の削除や、お問い合わせは、GitHub の Issue（<a class="underline" href="https://github.com/rika06120724/kiduki-app/issues">kiduki-app</a>）からお願いします。</p>
+
+        <div class="text-center mt-8 mb-6">
+            <a href="{% url 'pages:index' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
+        </div>
+    </div>
+    {% include 'pages/_footer.html' %}
+</div>
+{% endblock %}

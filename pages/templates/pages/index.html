@@ -27,19 +27,19 @@
             </form>
         </div>
 
-       <!--使用方法--> 
-        <button class="bg-[#FDD3D0] mt-8 px-6 py-2 rounded-sm text-4xl font-bold text-black w-64 h-20">使用方法</button>
+        <!--使用方法--> 
+        <form method="get" action="{% url 'pages:how_to' %}">
+            <button class="bg-[#FDD3D0] mt-8 px-6 py-2 rounded-sm text-4xl font-bold text-black w-64 h-20" type="submit">使用方法</button>
+        </form>
+        
 
         <!--犬のイラスト-->
         <img src="{% static 'images/top_page_dog.png' %}" alt="犬のイラスト" class="w-48 mt-2">
+
     </div>
+     
 
    <!--フッター--> 
-    <footer class="bg-[#ADE0EE80] text-black py-4 mt-auto">
-        <div class="max-w-sm mx-auto flex justify-between px-4">
-            <a href="#">利用規約</a>
-            <a href="#">プライバシーポリシー</a>
-        </div>
-    </footer>
+    {% include 'pages/_footer.html' %}
 </div>
 {% endblock %}
