@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}アカウント | kiduki{% endblock %}
+
+{% block header %}{% include "_header_settings.html" %}{% endblock %}
+
+{% block content %}
+<div class="flex bg-amber-50 min-h-screen flex-col">
+  <div class="max-w-sm mx-auto w-full px-4 py-10 text-black">
+
+    <div class="mb-12">
+      <p class="text-sm">メールアドレス</p>
+      <p class="text-xl mt-2 break-all">{{ user.email }}</p>
+    </div>
+
+    <div class="text-center">
+      <a href="{% url 'pets:settings' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
+    </div>
+  </div>
+  {% include 'pages/_footer.html' %}
+</div>
+{% endblock %}

@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.utils import timezone
 from django.contrib.auth import logout
 from pets.forms import PetForm
 from pets.models import Pet
@@ -43,3 +44,17 @@ def edit_pet(request, pet_id):
     else:
         form = PetForm(instance=pet)
     return render(request, 'pets/edit.html', {'form': form, 'pet': pet})
+
+@login_required(login_url="users:login")
+def show_settings(request):
+    """設定画面"""
+    pet = Pet.objects.filter(owner=request.user).order_by("id").first()
+    today = timezone.localdate()
+    context = {"pet": pet, "year": today.year, "month": today.month}
+    return render(request, "pets/settings.html", context)
+
+
+@login_required(login_url="users:login")
+def show_account(request):
+    """アカウント画面"""
+    return render(request, "pets/account.html")

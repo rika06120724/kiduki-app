@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}設定 | kiduki{% endblock %}
+
+{% block header %}{% include "_header_settings.html" %}{% endblock %}
+
+{% block content %}
+<div class="flex bg-amber-50 min-h-screen flex-col">
+  <div class="max-w-sm mx-auto w-full px-4 py-8 text-black text-center">
+
+    <!--アイコン-->
+    <div class="w-28 h-28 rounded-full bg-gray-300 mx-auto overflow-hidden flex items-center justify-center">
+      {% if pet and pet.icon %}
+        <img src="{{ pet.icon.url }}" alt="{{ pet.name }}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+      {% else %}
+        <span class="text-sm">アイコン</span>
+      {% endif %}
+    </div>
+
+    <nav class="mt-8 flex flex-col gap-5 text-lg">
+      <a href="{% url 'pets:my_page' %}">マイページ</a>
+
+      {% if pet %}
+        <p>{{ pet.name }}</p>
+        <a href="{% url 'records:calendar' pet.id year month %}">カレンダー</a>
+      {% else %}
+        <a href="{% url 'pets:register' %}">ペットを登録する</a>
+      {% endif %}
+
+      <a href="{% url 'pets:account' %}">アカウント</a>
+      <a href="{% url 'pages:how_to' %}">使い方</a>
+    </nav>
+
+    <div class="mt-8">
+      <a href="{% url 'pets:my_page' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
+    </div>
+  </div>
+  {% include 'pages/_footer.html' %}
+</div>
+{% endblock %}
