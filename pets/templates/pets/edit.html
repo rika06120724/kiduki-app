@@ -1,15 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block header %}
-  <header class="bg-[#ade0ee80] flex items-center h-12">
-    <img src="{% static 'images/logo.png' %}" alt="ロゴ" class="h-12 ml-2">
-    <div class="flex-1"></div>
-    <div class="bg-[#65BBE950] h-12 w-12 flex items-center justify-center">
-      <img src="{% static 'images/setting_button.png' %}" alt="設定" class="h-10 w-10 ">
-    </div>
-  </header>
-{% endblock %}
+{% block header %}{% include "_header_settings.html" %}{% endblock %}
 
 {% block content %}
   <style>
