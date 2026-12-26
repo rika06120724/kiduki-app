@@ -52,3 +52,9 @@ def show_settings(request):
     today = timezone.localdate()
     context = {"pet": pet, "year": today.year, "month": today.month}
     return render(request, "pets/settings.html", context)
+
+
+@login_required(login_url="users:login")
+def show_account(request):
+    """アカウント画面"""
+    return render(request, "pets/account.html")
