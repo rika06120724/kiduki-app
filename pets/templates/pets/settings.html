@@ -29,6 +29,11 @@
 
       <a href="{% url 'pets:account' %}">アカウント</a>
       <a href="{% url 'pages:how_to' %}">使い方</a>
+
+      <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="text-lg">ログアウト</button>
+      </form>
     </nav>
 
     <div class="mt-8">
