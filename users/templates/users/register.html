@@ -3,7 +3,7 @@
 
 {% block header %}
   <header class="bg-[#ADE0EE80] px-2">
-    <img src="{% static 'images/logo.png' %}" alt="ロゴ" class="h-12">
+    <a href="{% url 'pages:index' %}"><img src="{% static 'images/logo.png' %}" alt="kiduki トップへ" class="h-12"></a>
   </header>
 {% endblock %}
 
@@ -61,14 +61,10 @@
 
         <button class="bg-[#FDD3D0] mt-1 px-6 py-2 rounded-sm text-4xl font-bold text-black w-64 h-20" type="submit">次へ</button>
       </form>
+      <a href="{% url 'pages:index' %}" class="flex items-center justify-center bg-[#FDD3D0] rounded-sm text-2xl font-bold text-black w-64 h-14">戻る</a>
     </div>
 
     <!--フッター-->
-    <footer class="bg-[#ADE0EE80] text-black py-4 mt-auto">
-        <div class="max-w-sm mx-auto flex justify-between px-4">
-            <a href="#">利用規約</a>
-            <a href="#">プライバシーポリシー</a>
-        </div>
-    </footer>
+    {% include 'pages/_footer.html' %}
   </div>
 {% endblock %}

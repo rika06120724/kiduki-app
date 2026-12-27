@@ -30,7 +30,7 @@ class CustomLoginView(LoginView):
         # ペットを登録済みであればマイページ、未登録なら登録画面へ移動する
         if Pet.objects.filter(owner=self.request.user).exists():
             return reverse_lazy('pets:my_page')
-        return reverse_lazy('pages:index')
+        return reverse_lazy('pets:register')
 
 def logout_view(request):
     logout(request)

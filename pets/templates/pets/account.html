@@ -13,6 +13,11 @@
       <p class="text-xl mt-2 break-all">{{ user.email }}</p>
     </div>
 
+    <form method="post" action="{% url 'users:logout' %}" class="text-center mb-6">
+      {% csrf_token %}
+      <button type="submit" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">ログアウト</button>
+    </form>
+
     <div class="text-center">
       <a href="{% url 'pets:settings' %}" class="inline-block bg-[#FDD3D0] px-12 py-2 rounded-sm text-2xl font-bold">戻る</a>
     </div>
